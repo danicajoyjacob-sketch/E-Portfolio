@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Visual Arts - Spotify Player</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg-black: #000000;
+    --bg-base: #121212;
+    --bg-surface: #1a1a1a;
+    --bg-element: #242424;
+    --bg-element-hover: #2a2a2a;
+    --text-primary: #ffffff;
+    --text-secondary: #b3b3b3;
+    --spotify-green: #1ed760;
+}
+
+body {
+    margin: 0;
+    font-family: 'Montserrat', Arial, sans-serif;
+    background-color: var(--bg-black);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    user-select: none;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
+
+/* Master Layout Structure */
+.app-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr var(--right-panel-width, 340px);
+    height: calc(100vh - 90px);
+    padding: 8px;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+/* Left Sidebar Layout */
+.sidebar {
+    background-color: var(--bg-black);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    height: 100%;
+}
+
+.sidebar-panel {
+    background-color: var(--bg-base);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.sidebar-headline {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 8px 12px 12px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Navigation Links */
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    padding: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 6px;
+    width: 100%;
+    text-align: left;
+    transition: background-color 0.2s;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--text-primary);
+    background-color: rgba(255,255,255,0.06);
+}
+
+.nav-link img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.nav-link-meta {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.nav-link-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-link-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+/* Instructor Section Footer Wrapper */
+.instructor-profile-item {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 12px;
+    margin-top: auto;
+}
+
+.instructor-card-trigger {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    background-color: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.instructor-card-trigger:hover {
+    background-color: rgba(255,255,255,0.08);
+}
+
+.instructor-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.instructor-meta-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.instructor-meta-box .name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.instructor-meta-box .role {
+    font-size: 11px;
+    color: var(--spotify-green);
+    font-weight: 600;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Main Content Displays */
+.main-view {
+    background-color: var(--bg-base);
+    border-radius: 8px;
+    overflow-y: auto;
+    position: relative;
+}
+
+.view-content {
+    display: none;
+}
+
+.view-content.active {
+    display: block;
+}
+
+.header-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 80px 32px 24px 32px;
+}
+
+.header-wrapper img {
+    width: 232px;
+    height: 232px;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    border-radius: 4px;
+}
+
+.header-info .type-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.header-info h1 {
+    font-size: 64px;
+    font-weight: 800;
+    margin: 0 0 16px 0;
+    letter-spacing: -2px;
+    line-height: 1;
+}
+
+.header-info .meta-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.header-info .meta-text strong {
+    color: var(--text-primary);
+}
+
+.action-bar {
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.play-circle {
+    width: 56px;
+    height: 56px;
+    background-color: var(--spotify-green);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+}
+
+.play-circle:hover {
+    transform: scale(1.05);
+}
+
+.play-circle svg {
+    width: 24px;
+    height: 24px;
+    fill: black;
+    margin-left: 2px;
+}
+
+.podcast-follow-btn {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.podcast-follow-btn:hover {
+    border-color: var(--text-primary);
+    transform: scale(1.02);
+}
+
+/* Outputs Album Table Grid */
+.track-container {
+    padding: 0 32px 32px 32px;
+}
+
+.track-grid-header {
+    display: grid;
+    grid-template-columns: 42px 4fr 3fr 2fr 1fr;
+    padding: 0 16px 8px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.track-row {
+    display: grid;
+    grid-template-columns: 42px 4fr 3fr 2fr 1fr;
+    padding: 10px 16px;
+    margin-top: 4px;
+    border-radius: 4px;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.track-row:hover {
+    background-color: rgba(255,255,255,0.08);
+}
+
+.track-row.active {
+    background-color: rgba(255,255,255,0.15);
+}
+
+.track-row .index-col {
+    color: var(--text-secondary);
+}
+
+.track-row.active .index-col, .track-row.active .title-main {
+    color: var(--spotify-green);
+}
+
+.track-row .title-main {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.track-row .context-tag {
+    color: #e2e2e2;
+    font-size: 13px;
+}
+
+/* Podcast Episodes Stack Area Layout */
+.podcast-episodes-listing {
+    padding: 0 32px 32px 32px;
+    display: flex;
+    flex-direction: column;
+}
+
+.podcast-list-header-label {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 12px;
+}
+
+.episode-block-card {
+    display: flex;
+    gap: 20px;
+    padding: 24px 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.episode-block-card:hover {
+    background-color: rgba(255,255,255,0.05);
+}
+
+.episode-block-card.active {
+    background-color: rgba(255,255,255,0.08);
+}
+
+.episode-block-card img {
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: var(--bg-element);
+}
+
+.episode-card-right {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.episode-card-right h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: var(--text-primary);
+}
+
+.episode-block-card.active h2 {
+    color: var(--spotify-green);
+}
+
+.episode-card-right .episode-snippet {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.episode-action-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+}
+
+.ep-play-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--text-white);
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.episode-block-card.active .ep-play-badge {
+    background-color: var(--spotify-green);
+}
+
+.ep-meta-span {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Right Panel: Now Playing Sidebar Dashboard */
+.right-panel {
+    background-color: var(--bg-base);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.right-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.right-panel-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.close-panel-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.close-panel-btn:hover {
+    color: var(--text-primary);
+}
+
+.now-playing-large-art {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    margin-bottom: 16px;
+    background-color: var(--bg-element);
+}
+
+.now-playing-meta h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+}
+
+.now-playing-meta p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.drive-launch-anchor-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #242424;
+    color: var(--spotify-green);
+    border: 1px solid #333;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 12px;
+    margin-bottom: 20px;
+    transition: background-color 0.2s;
+}
+
+.drive-launch-anchor-link:hover {
+    background-color: #2a2a2a;
+    color: #1fdf64;
+}
+
+.about-box {
+    background-color: var(--bg-surface);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.about-box h4 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.about-box p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0;
+    white-space: pre-line;
+}
+
+/* Evaluation Modals */
+.feedback-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.feedback-modal {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+    animation: popupScale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popupScale {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-instructor-hero {
+    background: linear-gradient(180deg, #3d91f4 0%, #1a1a1a 100%);
+    padding: 32px 24px 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.modal-instructor-hero img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid white;
+}
+
+.modal-instructor-details h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.modal-instructor-details span {
+    font-size: 12px;
+    color: #3d91f4;
+    background: white;
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.modal-body-scroll {
+    padding: 24px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.feedback-segment {
+    margin-bottom: 20px;
+}
+
+.feedback-segment:last-child {
+    margin-bottom: 0;
+}
+
+.segment-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.feedback-segment p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e5e5e5;
+    font-style: italic;
+    background: #282828;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.modal-footer {
+    padding: 16px 24px;
+    background-color: #141414;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-close-btn {
+    background-color: transparent;
+    border: 1px solid var(--text-secondary);
+    color: var(--text-primary);
+    padding: 8px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-close-btn:hover {
+    border-color: var(--text-primary);
+    transform: scale(1.03);
+}
+
+/* Footer Media Playback Controls Controller */
+.bottom-playback-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background-color: var(--bg-black);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 999;
+}
+
+.player-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 30%;
+}
+
+.player-left img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 4px;
+    background-color: var(--bg-element);
+}
+
+.mini-track-info {
+    max-width: 220px;
+}
+
+.mini-track-info div {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mini-track-info p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 2px 0 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.player-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 40%;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.media-action-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.media-action-btn:hover {
+    color: var(--text-primary);
+}
+
+.timeline-slider-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.slider-track-bg {
+    flex: 1;
+    height: 4px;
+    background-color: #4f4f4f;
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+}
+
+.slider-fill {
+    width: 0%;
+    height: 100%;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: width 0.1s linear;
+}
+
+.slider-track-bg:hover .slider-fill {
+    background-color: var(--spotify-green);
+}
+
+.player-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 30%;
+    justify-content: flex-end;
+}
+
+.panel-toggle-icon {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.panel-toggle-icon.active, .panel-toggle-icon:hover {
+    color: var(--spotify-green);
+}
+</style>
+</head>
+<body>
+
+<div class="app-layout" id="layoutRoot">
+    
+    <!-- SIDEBAR PANELS LEFT -->
+    <div class="sidebar">
+        <div class="sidebar-panel">
+            <div class="sidebar-headline">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z"/></svg>
+                Your Library
+            </div>
+            
+            
+            <div class="sidebar-menu">
+                <button class="nav-link active" id="btn-personal" onclick="navigateTo('personal')">
+                    <img src="images/Dani.jpg" alt="Outputs Collection">
+                    <div class="nav-link-meta">
+                        <span class="nav-link-title">E-Portfolio</span>
+                        <span class="nav-link-sub"> Reading Visual Arts • 1 track</span>
+                    </div>
+                </button>
+
+                 <button class="nav-link" id="btn-outputs" onclick="navigateTo('outputs')">
+                    <img src="images/outputs.png" alt="Outputs Collection">
+                    <div class="nav-link-meta">
+                        <span class="nav-link-title">Outputs & Slides Collection</span>
+                        <span class="nav-link-sub">Album • 1 track</span>
+                    </div>
+                </button>
+                
+                <button class="nav-link" id="btn-reports" onclick="navigateTo('reports')">
+                    <img src="images/films.png" alt="Podcast Art Covers">
+                    <div class="nav-link-meta">
+                        <span class="nav-link-title">Research Reports</span>
+                        <span class="nav-link-sub">Podcast • 1 episode</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Profile Evaluation Popups Link Button Block -->
+            <div class="instructor-profile-item">
+                <div class="instructor-card-trigger" onclick="toggleFeedbackModal(true)">
+                    <img src="images/maam.png" class="instructor-avatar" alt="Instructor Profile Picture">
+                    <div class="instructor-meta-box">
+                        <span class="name">Ma'am Jhonna D. Alcantara</span>
+                        <span class="role">Instructor</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN DISPLAY CONTENT HUBS -->
+    <div class="main-view" id="mainViewCanvas">
+        
+        <!-- MODULE ALBUM VIEW 1: PERSONAL -->
+        <div id="view-personal" class="view-content active">
+            <div class="header-wrapper" style="background: linear-gradient(to bottom, #2b4c3f 0%, rgba(18,18,18,0.2) 100%);">
+                <img src="images/Dani.jpg" alt="Personal Cover Gallery">
+                <div class="header-info">
+                    <div class="type-tag">Reading Visual Arts</div>
+                    <h1>E-Portfolio</h1>
+                    <div class="meta-text">
+                        By <strong>Maria Danica Joy V. Jacob</strong> • 2026 • <span id="personal-count">0</span> tracks
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-bar">
+                <button class="play-circle" onclick="playAlbum('personal')"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 6v12l10-6z"/></svg></button>
+            </div>
+
+            <div class="track-container">
+                <div class="track-grid-header">
+                    <div>#</div>
+                    <div>Title</div>
+                    <div>Academic Context</div>
+                    <div>Date</div>
+                    <div>⏱</div>
+                </div>
+                <div id="personalTrackTarget"></div>
+            </div>
+        </div>
+
+          <!-- MODULE ALBUM VIEW 2: OUTPUTS WINDOW -->
+         <div id="view-outputs" class="view-content">
+            <div class="header-wrapper" style="background: linear-gradient(to bottom, #2b4c3f 0%, rgba(18,18,18,0.2) 100%);">
+                <img src="images/outputs.png" alt="Outputs Cover Gallery">
+                <div class="header-info">
+                    <div class="type-tag">Public Album</div>
+                    <h1>Outputs & Slides Collection</h1>
+                    <div class="meta-text">
+                        By <strong>Maria Danica Joy V. Jacob</strong> • 2026 • <span id="outputs-count">0</span> tracks
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-bar">
+                <button class="play-circle" onclick="playAlbum('outputs')"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 6v12l10-6z"/></svg></button>
+            </div>
+
+            <div class="track-container">
+                <div class="track-grid-header">
+                    <div>#</div>
+                    <div>Title</div>
+                    <div>Academic Context</div>
+                    <div>Date</div>
+                    <div>⏱</div>
+                </div>
+                <div id="outputsTrackTarget"></div>
+            </div>
+        </div>
+
+        <!-- MODULE PODCAST VIEW 3: REPORTS PODCAST WINDOW -->
+        <div id="view-reports" class="view-content">
+            <div class="header-wrapper" style="background: linear-gradient(to bottom, #5015b3 0%, rgba(18,18,18,0.2) 100%);">
+                <img src="images/films.png" alt="Podcast Art Covers">
+                <div class="header-info">
+                    <div class="type-tag">Podcast</div>
+                    <h1>Reports</h1>
+                    <div class="meta-text" style="margin-top: 8px;">
+                        By <strong>Maria Danica Joy V. Jacob</strong> • Academic Analytics
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-bar">
+                <button class="podcast-follow-btn" onclick="this.innerText = (this.innerText === 'FOLLOWING') ? 'FOLLOW' : 'FOLLOWING'">Follow</button>
+            </div>
+
+            <!-- Podcast episodic rows container block -->
+            <div class="podcast-episodes-listing">
+                <div class="podcast-list-header-label">All Episodes</div>
+                <div id="reportsPodcastTarget"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE VIEW DETAILS PANEL -->
+    <div class="right-panel" id="rightViewPanel">
+        <div class="right-panel-header">
+            <h3>Now Playing View</h3>
+            <button class="close-panel-btn" onclick="toggleRightPanel(false)">✕</button>
+        </div>
+        <img id="npLargeImage" src="" class="now-playing-large-art" alt="Track View" style="display: none;">
+        
+        <div class="now-playing-meta">
+            <h2 id="npTitle">No Activity Selected</h2>
+            <p id="npType" style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Click an assignment to listen</p>
+            
+            <!-- External Cloud Link Redirect Button -->
+            <a id="npDriveLink" class="drive-launch-anchor-link" href="#" target="_blank" style="display: none;">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5zm4 4h-2v-5h2v5zm0-7h-2V7h2v2z"/></svg>
+                <span>Open Drive Source File</span>
+            </a>
+        </div>
+
+        <div class="about-box" style="margin-top: 16px;">
+            <h4>Reflection Essay</h4>
+            <p id="npReflection">Select a project tracking option inside either portfolio repository stack array matrix to inspect notes.</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- INSTRUCTOR EVALUATION MODAL WRAPPERS -->
+<div class="feedback-backdrop" id="instructorEvaluationModal" onclick="toggleFeedbackModal(false)">
+    <div class="feedback-modal" onclick="event.stopPropagation()">
+        <div class="modal-instructor-hero">
+            <img src="images/maam.png" alt="Instructor Profile Card Profile Photo">
+            <div class="modal-instructor-details">
+                <h3>Ma'am Jhonna D. Alcantara</h3>
+                <span>Instructor</span>
+            </div>
+        </div>
+        <div class="modal-body-scroll">
+            <div class="feedback-segment">
+                <div class="segment-title">Letter of Gratitude</div>
+                <p>" Good day, Ma'am!
+
+Having you as our instructor this semester was truly one of the memorable parts of my second year. Even though there were times when classes did not push through because of different circumstances, every meeting we had still left a meaningful impact on me.
+
+I really admire your passion and mastery in teaching. The way you discuss lessons and interact with the class creates a bright and engaging atmosphere that keeps us interested and motivated to learn. I also appreciate how patient and considerate you are in making sure that we genuinely understand the lessons instead of simply finishing them for compliance.
+
+More than your teaching skills, I want to thank you for the kindness, compassion, and understanding you showed to me and to our whole block throughout the semester. Your efforts, encouragement, and consideration helped us more than you may realize, and for that, we are truly grateful.
+
+Learning Visual Arts under your guidance became one of the good and meaningful experiences I had this semester. Thank you so much, Ma’am, and I wish you all the best always!
+"</p>
+            </div>
+    
+        </div>
+        <div class="modal-footer">
+            <button class="modal-close-btn" onclick="toggleFeedbackModal(false)">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTAINER playback system footer layouts bar bar -->
+<div class="bottom-playback-bar">
+    <div class="player-left">
+        <img id="miniAlbumArt" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><rect width='56' height='56' fill='%23242424'/></svg>" alt="Mini Art">
+        <div class="mini-track-info">
+            <div id="miniTitle">No Track Playing</div>
+            <p id="miniSubtitle">Select a track</p>
+        </div>
+    </div>
+
+    <div class="player-center">
+        <div class="player-controls">
+            <button class="media-action-btn" onclick="offsetTrack(-1)">⏮</button>
+            <button class="media-action-btn" style="font-size: 22px; color: white;" id="playPauseBtn" onclick="togglePlayPause()">▶</button>
+            <button class="media-action-btn" onclick="offsetTrack(1)">⏭</button>
+        </div>
+        <div class="timeline-slider-bar">
+            <span id="currentTime">0:00</span>
+            <div class="slider-track-bg" onclick="seekTrack(event)">
+                <div class="slider-fill" id="trackProgress"></div>
+            </div>
+            <span id="durationTime">0:00</span>
+        </div>
+    </div>
+
+    <div class="player-right">
+        <button class="panel-toggle-icon active" id="panelToggleBtn" onclick="toggleRightPanel()">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12 2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM4 3h8a1 1 0 0 1 1 1v2H3V4a1 1 0 0 1 1-1zm8 10H4a1 1 0 0 1-1-1V7h10v5a1 1 0 0 1-1 1z"/></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+const albumData = {
+
+    personal: [
+        {
+            title: "Reflection",
+            type: "Keynote Slides",
+            context: "Reflection on Reading Visual Arts",
+            date: "Apr 2026",
+            duration: "4:12",
+            image: "images/Dani.jpg",
+            reflection: "Reading Visual Arts helped me understand that art is more than just images or designs. Every artwork contains meaning, emotions, and messages that reflect culture and human experiences. Through this subject, I learned how to analyze the elements and deeper meanings behind visual artworks.\n\nI also realized that people can interpret art differently based on their own perspectives and experiences. This taught me to become more open-minded and appreciative of creativity. The subject improved my observation and critical thinking skills while helping me appreciate the importance of visual arts in everyday life.\n\n Reading Visual Arts gave me a deeper understanding of art and its role in communication, culture, and self-expression."
+        },
+    
+    ],
+
+    outputs: [
+        {
+            title: "“Sa Kambas ng Lipunan”",
+            type: "Keynote Slides",
+            context: "Docummentary Analysis of Joey Velasco’s Artworks",
+            date: "Apr 2026",
+            duration: "4:12",
+            image: "images/kambas.png",
+            reflection: "Sa Kambas ng Lipunan” was a documentary about an artist whom painted over 100 paintings in the past 5 years, including his most art work “Hapag ng Pagasa” which was inspired by the last supper but instead of Jesus with his twelve disciples, he painted the painting with Jesus with children from the streets. Even though Joey Velasco didn’t studied arts, his art works moved people to the point that it had different meaning with different people, they said that his art work are “NANGUNGUSAP”. Some say that they tend to identify themselves with something in the painting. The video was a great example of how art transforms someone’s life."
+        },
+    
+    ],
+    reports: [
+        {
+            title: "FILM",
+            type: "Film Podcast",
+            context: "CONCEPTS, PHILIPPINE CINEMA, ANALYSIS, & APPROACHES",
+            date: "Mar 2026",
+            duration: "4:50",
+            image: "images/filmrep.png",
+            driveUrl: "https://drive.google.com/file/d/1caoI6VO-67WmVPe8Gu6kdmrbKZuwqRml/view?usp=drive_link",
+            reflection: "Learning about the concepts, Philippine cinema, analysis, and approaches helped us appreciate films beyond simple entertainment. I realized that movies reflect culture, society, emotions, and real-life experiences of Filipinos. Through analyzing films, I learned how themes, characters, visuals, and storytelling are used to deliver meaningful messages\n\nThis topic also taught me to view films critically by understanding different approaches in analyzing cinema. I became more aware of how movies influence people’s perspectives and express social issues. Overall, the lessons deepened my appreciation for Philippine cinema and helped me develop critical thinking and creativity in interpreting visual media."
+        }
+    ]
+};
+
+let currentAlbumKey = 'outputs';
+let activeTrackIndex = -1;
+let panelState = true;
+let isPlaying = false;
+let playbackSeconds = 0;
+let playbackInterval = null;
+
+function renderPlaylists() {
+    const personalTarget = document.getElementById("personalTrackTarget");
+    document.getElementById("personal-count").innerText = albumData.personal.length;
+    personalTarget.innerHTML = buildTracklistHTML(albumData.personal, 'personal');
+
+    const outputsTarget = document.getElementById("outputsTrackTarget");
+    document.getElementById("outputs-count").innerText = albumData.outputs.length;
+    outputsTarget.innerHTML = buildTracklistHTML(albumData.outputs, 'outputs');
+
+    const reportsTarget = document.getElementById("reportsPodcastTarget");
+    reportsTarget.innerHTML = buildPodcastHTML(albumData.reports, 'reports');
+}
+
+function buildTracklistHTML(trackArray, albumKey) {
+    let html = "";
+    trackArray.forEach((track, idx) => {
+        const isActive = (currentAlbumKey === albumKey && idx === activeTrackIndex);
+        html += `
+            <div class="track-row ${isActive ? 'active' : ''}" onclick="selectAndPlayTrack('${albumKey}', ${idx})">
+                <div class="index-col">${idx + 1}</div>
+                <div>
+                    <div class="title-main">${track.title}</div>
+                </div>
+                <div class="context-tag">${track.context}</div>
+                <div>${track.date}</div>
+                <div>${track.duration}</div>
+            </div>
+        `;
+    });
+    return html;
+}
+
+function buildPodcastHTML(trackArray, albumKey) {
+    let html = "";
+    trackArray.forEach((track, idx) => {
+        const isActive = (currentAlbumKey === albumKey && idx === activeTrackIndex);
+        html += `
+            <div class="episode-block-card ${isActive ? 'active' : ''}" onclick="selectAndPlayTrack('${albumKey}', ${idx})">
+                <img src="${track.image}" alt="Episode Image Link Preview">
+                <div class="episode-card-right">
+                    <h2>${track.title}</h2>
+                    <div class="episode-snippet">${track.reflection}</div>
+                    <div class="episode-action-row">
+                        <div class="ep-play-badge">${isActive && isPlaying ? '⏸' : '▶'}</div>
+                        <span class="ep-meta-span">${track.date}</span>
+                        <span class="ep-meta-span">•</span>
+                        <span class="ep-meta-span" style="color: #e2e2e2;">${track.context}</span>
+                        <span class="ep-meta-span">•</span>
+                        <span class="ep-meta-span">${track.duration}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    return html;
+}
+
+function selectAndPlayTrack(albumKey, idx) {
+    currentAlbumKey = albumKey;
+    activeTrackIndex = idx;
+    const target = albumData[albumKey][idx];
+
+    document.getElementById("miniTitle").innerText = target.title;
+    document.getElementById("miniSubtitle").innerText = target.type;
+    document.getElementById("miniAlbumArt").src = target.image;
+    document.getElementById("durationTime").innerText = target.duration;
+
+    const largeArt = document.getElementById("npLargeImage");
+    largeArt.src = target.image;
+    largeArt.style.display = "block";
+    document.getElementById("npTitle").innerText = target.title;
+    document.getElementById("npType").innerText = target.type;
+    document.getElementById("npReflection").innerText = target.reflection;
+
+    const driveLinkElement = document.getElementById("npDriveLink");
+    if (target.driveUrl) {
+        driveLinkElement.href = target.driveUrl;
+        driveLinkElement.style.display = "inline-flex";
+    } else {
+        driveLinkElement.style.display = "none";
+    }
+
+    clearInterval(playbackInterval);
+    playbackSeconds = 0;
+    isPlaying = true;
+    document.getElementById("playPauseBtn").innerText = "⏸";
+    startPlaybackSimulation(target.duration);
+
+    toggleRightPanel(true);
+    renderPlaylists();
+}
+
+function startPlaybackSimulation(durationStr) {
+    const parts = durationStr.split(':');
+    const totalSeconds = parseInt(parts[0]) * 60 + parseInt(parts[1]);
+
+    playbackInterval = setInterval(() => {
+        if (!isPlaying) return;
+        playbackSeconds++;
+        
+        if (playbackSeconds > totalSeconds) {
+            clearInterval(playbackInterval);
+            offsetTrack(1); 
+            return;
+        }
+
+        const mins = Math.floor(playbackSeconds / 60);
+        const secs = playbackSeconds % 60;
+        document.getElementById("currentTime").innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        
+        const pct = (playbackSeconds / totalSeconds) * 100;
+        document.getElementById("trackProgress").style.width = `${pct}%`;
+    }, 1000);
+}
+
+function togglePlayPause() {
+    if (activeTrackIndex === -1) {
+        playAlbum(currentAlbumKey);
+        return;
+    }
+    isPlaying = !isPlaying;
+    document.getElementById("playPauseBtn").innerText = isPlaying ? "⏸" : "▶";
+    renderPlaylists();
+}
+
+function playAlbum(albumKey) {
+    navigateTo(albumKey);
+    selectAndPlayTrack(albumKey, 0);
+}
+
+function navigateTo(viewId) {
+    document.querySelectorAll('.view-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    
+    const navBtn = document.getElementById(`btn-${viewId}`);
+    if (navBtn) navBtn.classList.add('active');
+}
+
+function toggleRightPanel(forceState = null) {
+    panelState = forceState !== null ? forceState : !panelState;
+    const rootLayout = document.getElementById("layoutRoot");
+    const sidePanel = document.getElementById("rightViewPanel");
+    const indicatorBtn = document.getElementById("panelToggleBtn");
+
+    if (panelState) {
+        rootLayout.style.setProperty('--right-panel-width', '340px');
+        sidePanel.style.display = "flex";
+        indicatorBtn.classList.add("active");
+    } else {
+        rootLayout.style.setProperty('--right-panel-width', '0px');
+        sidePanel.style.display = "none";
+        indicatorBtn.classList.remove("active");
+    }
+}
+
+function toggleFeedbackModal(show) {
+    document.getElementById("instructorEvaluationModal").style.display = show ? "flex" : "none";
+}
+
+function offsetTrack(dir) {
+    if (!currentAlbumKey) currentAlbumKey = 'outputs';
+    const currentPlaylist = albumData[currentAlbumKey];
+    
+    let nextIdx = activeTrackIndex + dir;
+    if (nextIdx >= currentPlaylist.length) nextIdx = 0;
+    if (nextIdx < 0) nextIdx = currentPlaylist.length - 1;
+    
+    selectAndPlayTrack(currentAlbumKey, nextIdx);
+}
+
+function seekTrack(event) {
+    if (activeTrackIndex === -1) return;
+    const bar = event.currentTarget;
+    const rect = bar.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    const pct = clickX / rect.width;
+    
+    const durationStr = albumData[currentAlbumKey][activeTrackIndex].duration;
+    const parts = durationStr.split(':');
+    const totalSeconds = parseInt(parts[0]) * 60 + parseInt(parts[1]);
+    
+    playbackSeconds = Math.floor(pct * totalSeconds);
+    document.getElementById("trackProgress").style.width = `${pct * 100}%`;
+}
+
+renderPlaylists();
+</script>
+</body>
+</html>
